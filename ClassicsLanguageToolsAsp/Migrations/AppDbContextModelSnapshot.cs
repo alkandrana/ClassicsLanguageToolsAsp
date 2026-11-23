@@ -130,11 +130,6 @@ namespace ClassicsLanguageToolsAsp.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Citation")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
                     b.Property<string>("CreatorId")
                         .HasMaxLength(36)
                         .HasColumnType("character varying(36)");
