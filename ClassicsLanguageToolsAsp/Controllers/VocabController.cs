@@ -30,8 +30,9 @@ public class VocabController : ControllerBase
         {
             return Unauthorized();
         }
-        List<Vocab> vocab = await _vocabRepo.GetSelectRecordsAsync(v =>
-            v.CreatorId == currentUser.Id
+        List<Vocab> vocab = await _vocabRepo.GetSelectRecordsAsync(
+            v => v.CreatorId == currentUser.Id,
+            qu => qu.Include(v => v.Language)
         );
         return Ok(vocab);
     }

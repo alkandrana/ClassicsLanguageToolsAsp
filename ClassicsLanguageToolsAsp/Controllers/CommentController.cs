@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Mvc;
+using ClassicsLanguageToolsAsp.Data;
 using ClassicsLanguageToolsAsp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.JsonPatch;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using ClassicsLanguageToolsAsp.Data;
 
 namespace ClassicsLanguageToolsAsp.Controllers
 {
@@ -33,9 +33,10 @@ namespace ClassicsLanguageToolsAsp.Controllers
                 return Unauthorized();
             }
 
-            List<Comment> comments = await _commentRepo.
-                GetSelectRecordsAsync(
-                    c => c.CreatorId == currentUserId);
+            List<Comment> comments = await _commentRepo.GetSelectRecordsAsync(
+                c => c.CreatorId == currentUserId,
+                qu => qu.Include(c => c.Line)
+            );
             return Ok(comments);
         }
 
@@ -43,8 +44,10 @@ namespace ClassicsLanguageToolsAsp.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetComment(int id)
         {
-            Comment? comment = await _commentRepo
-                .GetRecordByIdAsync(id, qu => qu.Include(c => c.Creator));
+            Comment? comment = await _commentRepo.GetRecordByIdAsync(
+                id,
+                qu => qu.Include(c => c.Creator)
+            );
             if (comment == null)
             {
                 return NotFound();
@@ -79,8 +82,10 @@ namespace ClassicsLanguageToolsAsp.Controllers
 
         // PATCH: comments/{id}
         [HttpPatch("{id:int}")]
-        public async Task<IActionResult> EditComment([FromRoute] int id,
-            [FromBody] JsonPatchDocument<Comment> commentData)
+        public async Task<IActionResult> EditComment(
+            [FromRoute] int id,
+            [FromBody] JsonPatchDocument<Comment> commentData
+        )
         {
             Comment? commentToUpdate = await _commentRepo.GetRecordByIdAsync(id);
             if (commentToUpdate == null)
